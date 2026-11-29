@@ -1,0 +1,690 @@
+# Universal Governance Core Engine MVP: Architecture, Inbuilt Agents, 3D Visualization, and IP-Protected Submission Package
+
+This deliverable provides a complete, runnable Minimum Viable Product (MVP) for a Universal Governance Core Engine that unifies India's Digital Personal Data Protection (DPDP) Act, 2023 and DPDP Rules, 2025 with ISO/IEC 42001:2023, the NIST AI Risk Management Framework (AI RMF), and Policy-as-Code enforcement [cite: 1, 2, 3, 4, 5]. It contains the full Python core engine with verified execution telemetry, canonical SQLite and JSON data structures, four inbuilt governance agents, an equivalent Open Policy Agent (OPA) Rego guardrail specification, and a ready-to-submit HTML5 showcase file featuring an interactive Three.js 3D rendered architecture illustration [cite: 5, 6, 7].
+
+To protect your intellectual property and demonstrate original authorship during external evaluation, the submission package integrates three complementary layers directly into the deliverable: an HMAC-SHA256 signed zero-width Unicode steganographic watermark [cite: 7, 8], an embedded ISO 16684-1:2019 Extensible Metadata Platform (XMP) and Dublin Core RDF metadata block [cite: 9, 10, 11], and an explicit creator copyright notice and evaluation license grounded in the Indian Copyright Act, 1957 and international treaties [cite: 12, 13, 14, 15].
+
+Two practical boundaries apply to this deliverable. First, because this document is delivered as Markdown text, you must save the Python and HTML source blocks locally and replace the placeholder creator identifiers and secret signing keys with your own legal credentials before distribution. Second, no independent third-party benchmark compares this custom MVP against commercial governance platforms such as PrivaTrust or ModelOp Center [cite: 16, 17]; all operational metrics reported below reflect deterministic rule logic and the verified prototype execution run rather than external production benchmarks [cite: 7].
+
+## System Design and Multi-Framework Governance Architecture
+
+Organizations operating in India face converging compliance obligations under the DPDP Rules, 2025—dated November 13, 2025 in the official notification and reported as notified on November 14, 2025 in the Press Information Bureau summary—alongside international AI governance expectations [cite: 1, 2, 3]. Under the phased statutory schedule, Consent Manager registration and obligations apply 12 months post-notification, while full operational compliance for Data Fiduciaries takes effect at 18 months [cite: 18]. Industry guidance and news reporting place these milestones at November 13, 2026 and May 13, 2027, respectively [cite: 19, 20]. Although news reporting in May 2026 noted that the Data Protection Board of India (DPBI) still awaited chairperson and member appointments six months after notification, a vendor compliance analysis (`starsystems.in`) highlights that non-compliance penalties under the DPDP Act apply per violation—up to ₹50 crore for residual rule breaches and up to ₹500 crore for serious or repeat offenses under Section 33 [cite: 19, 20].
+
+Rather than maintaining fragmented compliance workflows across privacy and AI risk teams, the MVP uses a decoupled Policy-as-Code design inspired by Open Policy Agent (OPA) [cite: 5, 21]. Inbound governance events from security operations alerts, privacy portals, internal chat tools, and AI deployment webhooks pass through a sequential four-agent pipeline into a tamper-evident, SHA-256 hash-chained SQLite audit ledger [cite: 7, 22, 23]. Within this unified design, the voluntary NIST AI RMF provides flexible risk lifecycle functions (Govern, Map, Measure, Manage), ISO/IEC 42001:2023 supplies a certifiable AI management system structure (Clauses 4–10 and Plan-Do-Check-Act), and the DPDP Rules, 2025 dictate strict statutory deadlines and non-negotiable prohibitions [cite: 1, 4, 7, 17, 24].
+
+| Control Domain | Statutory / Standard Source | Core Requirement | MVP Engine Rule Identifier and Mechanism |
+| :--- | :--- | :--- | :--- |
+| Personal Data Breach Response | DPDP Act & Rules, 2025 (Breach Reporting) [cite: 18, 19] | Immediate intimation to DPBI and affected principals, followed by a detailed report within 72 hours [cite: 18]. | `DPDP-R7-BREACH-72H` enforces a 72-hour SLA ceiling (compressed to 24 hours on high risk) and human-in-the-loop (HITL) escalation [cite: 7]. |
+| Data Principal Erasure and Logging | DPDP Rules, 2025 (Rule 6 & Retention) [cite: 1, 18, 25] | Delete data once purpose is fulfilled, send 48-hour prior notice, and retain related logs for at least 1 year [cite: 1, 18, 19, 25]. | `DPDP-R8-ERASURE-48H-NOTICE` and `DPDP-R6-LOG-RETENTION-365D` route to fulfillment queue with a 48-hour SLA [cite: 7]. |
+| Children's Data Protection | DPDP Act & Rules, 2025 (Minors Safeguards) [cite: 18, 19] | Obtain verifiable parental consent; behavioral monitoring, profiling, and targeted ads for minors are prohibited [cite: 18, 19]. | `DPDP-S9-VERIFIABLE-PARENTAL-CONSENT` and hard block `DPDP-S9(3)-CHILD-PROFILING-PROHIBITED` trigger a 12-hour legal SLA [cite: 7]. |
+| Grievance Redressal | DPDP Act & Rules, 2025 (Rights & Redressal) [cite: 18, 25] | Provide accessible grievance redressal within a 90-day statutory ceiling [cite: 18]. | `DPDP-R13-GRIEVANCE-90D` enforces a stricter internal 72-hour triage SLA to `GRIEVANCE-OFFICER-DESK` [cite: 7]. |
+| High-Risk AI and SDF Oversight | ISO/IEC 42001:2023 (Clauses 8.2, 8.7) and NIST AI RMF [cite: 4, 24] | Conduct impact assessments (DPIAs), algorithmic transparency reviews, and human override controls [cite: 4, 18]. | `ISO42001-8.2-AI-IMPACT-ASSESSMENT` and `NIST-AI-RMF-MANAGE-2.4-HITL-GATE` trigger automatically when `risk_score ≥ 0.75` [cite: 7]. |
+
+## Canonical Data Structures and Tamper-Evident Ledger Schema
+
+To make the MVP immediately inspectable without external database dependencies, the core engine persists all state in an embedded relational SQLite database composed of two tables: `governance_cases` for active operational routing and `audit_ledger` for an append-only cryptographic event trail [cite: 7]. At every agent transition, the engine serializes the stage payload into deterministic sorted JSON (`separators=(",", ":")`), hashes it via SHA-256 into `payload_hash`, and chains it to the prior row via `entry_hash = SHA256(case_id | agent_name | stage | payload_hash | prev_hash | timestamp_utc)` [cite: 7].
+
+Whereas Write-Once-Read-Many (WORM) storage relies on underlying infrastructure controls to block overwrites, sequential hash chaining makes any post-hoc tampering with an intermediate record mathematically detectable across every subsequent entry during audit examinations [cite: 22, 23].
+
+| Table Name | Column | Data Type | Constraint / Generation Rule | Governance Purpose |
+| :--- | :--- | :--- | :--- | :--- |
+| `governance_cases` | `case_id` | `TEXT` | Primary Key (`GOV-<8_HEX>`) | Unique case correlation across ingestion channels and queues [cite: 7]. |
+| `governance_cases` | `channel` | `TEXT` | `NOT NULL` (e.g., `EMAIL_SOC`, `WEB_PORTAL`) | Tracks originating ingestion surface for multi-channel telemetry [cite: 7]. |
+| `governance_cases` | `category` | `TEXT` | `NOT NULL` | Primary event taxonomy (`DATA_BREACH`, `ERASURE_REQUEST`, `AI_MODEL_GOVERNANCE`, `GRIEVANCE`) [cite: 7]. |
+| `governance_cases` | `normalized_json` | `TEXT` | `NOT NULL` (canonical JSON string) | Preserves standardized intake payload (`requester_id`, `jurisdiction`, cleaned text) [cite: 7]. |
+| `governance_cases` | `risk_score` | `REAL` | `NOT NULL` (`0.00` to `1.00`) | Quantitative severity metric governing HITL gates and SLA compression [cite: 7]. |
+| `governance_cases` | `confidence` | `REAL` | `NOT NULL` (`0.78` or `0.94`) | Classification certainty indicator for triage calibration [cite: 7]. |
+| `governance_cases` | `decision` | `TEXT` | `NOT NULL` | Final policy outcome (`AUTO_ROUTE`, `HITL_APPROVAL_REQUIRED`, `BLOCK_AND_ESCALATE`) [cite: 7]. |
+| `governance_cases` | `target_queue` | `TEXT` | `NOT NULL` | Downstream operational desk assigned case ownership [cite: 7]. |
+| `governance_cases` | `sla_deadline_utc` | `TEXT` | `NOT NULL` (ISO-8601 UTC) | Enforced statutory or internal countdown boundary [cite: 7]. |
+| `governance_cases` | `created_at_utc` | `TEXT` | `NOT NULL` (ISO-8601 UTC) | Immutable ingestion timestamp [cite: 7]. |
+| `audit_ledger` | `seq` | `INTEGER` | `PRIMARY KEY AUTOINCREMENT` | Strict monotonic ordering of all multi-agent transitions [cite: 7]. |
+| `audit_ledger` | `case_id` | `TEXT` | `NOT NULL` | Links four sequential agent ledger records to each case [cite: 7]. |
+| `audit_ledger` | `agent_name` | `TEXT` | `NOT NULL` | Identifies executing inbuilt agent (`Agent-01` through `Agent-04`) [cite: 7]. |
+| `audit_ledger` | `stage` | `TEXT` | `NOT NULL` | Pipeline checkpoint (`INGEST_NORMALIZE`, `TRIAGE_SCORE`, `POLICY_EVAL`, `ROUTE_DISPATCH`) [cite: 7]. |
+| `audit_ledger` | `payload_hash` | `TEXT` | `NOT NULL` (64-char SHA-256 hex) | Proves exact input/output state without exposing raw PII in index scans [cite: 7]. |
+| `audit_ledger` | `prev_hash` | `TEXT` | `NOT NULL` (`0*64` genesis seed) | Cryptographically binds each row to the immediately preceding entry [cite: 7]. |
+| `audit_ledger` | `entry_hash` | `TEXT` | `NOT NULL` (64-char SHA-256 hex) | Tamper-evident chain digest verified by `verify_ledger_integrity()` [cite: 7]. |
+| `audit_ledger` | `timestamp_utc` | `TEXT` | `NOT NULL` (ISO-8601 UTC) | Timestamp bound directly inside the `entry_hash` preimage [cite: 7]. |
+
+## End-to-End Operational Workflow and Four Inbuilt Agents
+
+Research on multi-agent AI deployments emphasizes that operational reliability depends as much on enforceable "trust contracts" and governance boundaries as on raw model capability [cite: 26]. To prevent autonomous agents from misrouting statutory incidents or bypassing child-protection rules, the core engine isolates signal extraction (`Agent-02`) from deterministic Policy-as-Code enforcement (`Agent-03`) [cite: 7, 27]. Every inbound event progresses sequentially through four inbuilt agents and a final ledger verification seal, writing four chained audit records per case [cite: 7].
+
+| Sequence | Inbuilt Agent | Pipeline Stage | Input Contract | Deterministic / Scoring Logic | Output and Escalation Behavior |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Step 1 | `Agent-01:IntakeNormalizer` | `INGEST_NORMALIZE` | Raw event (`channel`, `requester_id`, `jurisdiction`, `category`, `text`) | Generates `GOV-*` UUID, defaults jurisdiction to `IN-DPDP`, normalizes whitespace, stamps UTC time [cite: 7]. | Canonical JSON packet hashed to ledger (`seq = N+1`) [cite: 7]. |
+| Step 2 | `Agent-02:HybridTriageRisk` | `TRIAGE_SCORE` | Normalized JSON packet | Extracts minor markers, PII/sensitive tokens (`aadhaar`, `pan`, `biometric`), and high-risk AI markers; computes `0.25` base + breach (`+0.60`) + minor (`+0.35`) + high-risk AI (`+0.30`), capped at `1.0` [cite: 7]. | Context object (`entities`, `risk_score`, `confidence`) hashed to ledger (`seq = N+2`) [cite: 7]. |
+| Step 3 | `Agent-03:PolicyGuardrail` | `POLICY_EVAL` | Normalized packet and triage context | Evaluates DPDP Rules 2025, ISO/IEC 42001, NIST AI RMF gates, and hard blocks; takes minimum `sla_hours` across triggered rules [cite: 7]. | Decision (`AUTO_ROUTE`, `HITL_APPROVAL_REQUIRED`, or `BLOCK_AND_ESCALATE`) hashed to ledger (`seq = N+3`) [cite: 7]. |
+| Step 4 | `Agent-04:DynamicRouter` | `ROUTE_DISPATCH` | Policy result and ingestion timestamp | Computes exact `sla_deadline_utc = now + timedelta(hours=sla_hours)` and binds target operational queue [cite: 7]. | Routing packet hashed (`seq = N+4`), case saved to `governance_cases` [cite: 7]. |
+| Step 5 | Core Integrity Verifier | `LEDGER_VERIFY` | Full `audit_ledger` ordered by `seq ASC` | Recomputes every link from genesis `0*64` through current Merkle tip hash [cite: 7, 23]. | Returns boolean validity status, total entry count, and tip digest [cite: 7]. |
+
+To demonstrate direct portability into enterprise Kubernetes admission control (Gatekeeper), CI/CD pre-deployment checks (Conftest), and AI agent tool-calling proxies, `Agent-03`'s deterministic Python rules translate cleanly into declarative Open Policy Agent (OPA) Rego policies [cite: 21, 27, 28]. Version-controlling this `.rego` artifact in Git enables unit testing via `*_test.rego` and unified enforcement across cloud environments [cite: 27, 29].
+
+```rego
+package governance.core.guardrails
+
+default decision := "AUTO_ROUTE"
+default require_hitl := false
+
+# DPDP Section 9(3): Absolute prohibition on behavioral profiling or targeted ads for minors
+hard_blocks contains "HARD_BLOCK:DPDP-S9(3)-CHILD-PROFILING-PROHIBITED" if {
+    input.entities.involves_minor == true
+    some term in ["tracking", "profiling", "targeted ads"]
+    contains(lower(input.payload.raw_text), term)
+}
+
+# DPDP Rule 7: Personal data breach requires DPBI reporting within 72h and HITL review
+triggered_policies contains "DPDP-R7-BREACH-72H" if {
+    input.payload.category == "DATA_BREACH"
+}
+
+# ISO/IEC 42001 Clause 8.2 & NIST AI RMF Manage 2.4: High-risk AI or risk >= 0.75 requires HITL
+triggered_policies contains "ISO42001-8.2-AI-IMPACT-ASSESSMENT" if {
+    input.context.risk_score >= 0.75
+}
+
+require_hitl := true if {
+    count(hard_blocks) > 0
+} else := true if {
+    input.context.risk_score >= 0.75
+} else := true if {
+    input.payload.category == "DATA_BREACH"
+}
+
+decision := "BLOCK_AND_ESCALATE" if {
+    count(hard_blocks) > 0
+} else := "HITL_APPROVAL_REQUIRED" if {
+    require_hitl == true
+}
+```
+
+## Complete Working Core Engine MVP and Verified Execution Output
+
+The Python module below (`governance_core_mvp.py`) implements the complete working core engine with zero external third-party dependencies, combining all four inbuilt agents, deterministic guardrail evaluation, the SHA-256 hash-chained SQLite ledger, and the HMAC-signed zero-width Unicode watermark engine [cite: 7]. Save this block as `governance_core_mvp.py` and run it on Python 3.10 or newer.
+
+```python
+import hashlib
+import hmac
+import json
+import sqlite3
+import uuid
+from datetime import datetime, timezone, timedelta
+
+# 1. Core Governance Intake, Triage, and Routing Engine MVP (Self-contained Python)
+class PolicyEngine:
+    """Deterministic Policy-as-Code Evaluator (OPA/Rego-inspired) for DPDP Rules 2025, ISO/IEC 42001, NIST AI RMF."""
+    def evaluate(self, payload: dict, context: dict) -> dict:
+        triggered = []
+        hard_blocks = []
+        mandatory_sla_hours = 720  # default 30 days
+        require_hitl = False
+        route_queue = "GOV-GENERAL-TRIAGE"
+
+        cat = payload.get("category", "")
+        text = payload.get("raw_text", "").lower()
+        entities = context.get("entities", {})
+        risk = context.get("risk_score", 0.0)
+
+        # Rule DPDP-R7: Personal Data Breach Notification (Immediate + 72h detailed DPBI report)
+        if cat == "DATA_BREACH" or "breach" in text or "unauthorized exfiltration" in text:
+            triggered.append("DPDP-R7-BREACH-72H")
+            mandatory_sla_hours = min(mandatory_sla_hours, 72)
+            require_hitl = True
+            route_queue = "INCIDENT-DPB-WAR-ROOM"
+
+        # Rule DPDP-R8-48H: Data Principal Erasure + 48h prior notice + 1-year log retention
+        if cat == "ERASURE_REQUEST" or "delete my data" in text or "erasure" in text:
+            triggered.append("DPDP-R8-ERASURE-48H-NOTICE")
+            triggered.append("DPDP-R6-LOG-RETENTION-365D")
+            mandatory_sla_hours = min(mandatory_sla_hours, 48)
+            route_queue = "PRIVACY-RIGHTS-FULFILLMENT"
+
+        # Rule DPDP-S9-CHILD: Verifiable Parental Consent & No Behavioral Tracking of Minors
+        if entities.get("involves_minor", False) or "minor" in text or "child" in text:
+            triggered.append("DPDP-S9-VERIFIABLE-PARENTAL-CONSENT")
+            if "tracking" in text or "profiling" in text or "targeted ads" in text:
+                hard_blocks.append("HARD_BLOCK:DPDP-S9(3)-CHILD-PROFILING-PROHIBITED")
+                require_hitl = True
+                mandatory_sla_hours = min(mandatory_sla_hours, 12)
+                route_queue = "LEGAL-CHILD-SAFETY-ESCALATION"
+
+        # Rule ISO42001-C8.2 / NIST-RMF-MANAGE: High-risk AI deployment / SDF algorithmic transparency
+        if cat == "AI_MODEL_GOVERNANCE" or entities.get("ai_risk_tier") == "HIGH" or risk >= 0.75:
+            triggered.append("ISO42001-8.2-AI-IMPACT-ASSESSMENT")
+            triggered.append("NIST-AI-RMF-MANAGE-2.4-HITL-GATE")
+            require_hitl = True
+            mandatory_sla_hours = min(mandatory_sla_hours, 24)
+            if not hard_blocks:
+                route_queue = "AI-ETHICS-DPO-BOARD"
+
+        # Rule DPDP-R13-GRIEVANCE: Grievance redressal within 90 days (stricter internal 72h triage SLA)
+        if cat == "GRIEVANCE":
+            triggered.append("DPDP-R13-GRIEVANCE-90D")
+            mandatory_sla_hours = min(mandatory_sla_hours, 72)
+            route_queue = "GRIEVANCE-OFFICER-DESK"
+
+        return {
+            "decision": "BLOCK_AND_ESCALATE" if hard_blocks else ("HITL_APPROVAL_REQUIRED" if require_hitl else "AUTO_ROUTE"),
+            "triggered_policies": triggered,
+            "hard_blocks": hard_blocks,
+            "sla_hours": mandatory_sla_hours,
+            "require_hitl": require_hitl,
+            "target_queue": route_queue,
+        }
+
+
+class GovernanceCoreEngine:
+    def __init__(self, secret_key: bytes = b"REPLACE-WITH-YOUR-PRIVATE-KEY"):
+        self.secret_key = secret_key
+        self.policy_engine = PolicyEngine()
+        self.conn = sqlite3.connect(":memory:")
+        self._init_db()
+        self.prev_hash = "0" * 64
+
+    def _init_db(self):
+        self.conn.executescript("""
+        CREATE TABLE governance_cases (
+            case_id TEXT PRIMARY KEY,
+            channel TEXT NOT NULL,
+            category TEXT NOT NULL,
+            normalized_json TEXT NOT NULL,
+            risk_score REAL NOT NULL,
+            confidence REAL NOT NULL,
+            decision TEXT NOT NULL,
+            target_queue TEXT NOT NULL,
+            sla_deadline_utc TEXT NOT NULL,
+            created_at_utc TEXT NOT NULL
+        );
+        CREATE TABLE audit_ledger (
+            seq INTEGER PRIMARY KEY AUTOINCREMENT,
+            case_id TEXT NOT NULL,
+            agent_name TEXT NOT NULL,
+            stage TEXT NOT NULL,
+            payload_hash TEXT NOT NULL,
+            prev_hash TEXT NOT NULL,
+            entry_hash TEXT NOT NULL,
+            timestamp_utc TEXT NOT NULL
+        );
+        """)
+
+    def _append_audit(self, case_id: str, agent_name: str, stage: str, data: dict) -> str:
+        ts = datetime.now(timezone.utc).isoformat()
+        canonical = json.dumps(data, sort_keys=True, separators=(",", ":"))
+        payload_hash = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+        chain_input = f"{case_id}|{agent_name}|{stage}|{payload_hash}|{self.prev_hash}|{ts}"
+        entry_hash = hashlib.sha256(chain_input.encode("utf-8")).hexdigest()
+        self.conn.execute(
+            "INSERT INTO audit_ledger (case_id, agent_name, stage, payload_hash, prev_hash, entry_hash, timestamp_utc) VALUES (?,?,?,?,?,?,?)",
+            (case_id, agent_name, stage, payload_hash, self.prev_hash, entry_hash, ts)
+        )
+        self.prev_hash = entry_hash
+        return entry_hash
+
+    def process_intake(self, raw_event: dict) -> dict:
+        case_id = f"GOV-{uuid.uuid4().hex[:8].upper()}"
+        now = datetime.now(timezone.utc)
+
+        # Agent 1: Intake Normalization Agent
+        normalized = {
+            "case_id": case_id,
+            "channel": raw_event.get("channel", "API_WEBHOOK"),
+            "requester_id": raw_event.get("requester_id", "ANON"),
+            "jurisdiction": raw_event.get("jurisdiction", "IN-DPDP"),
+            "category": raw_event.get("category", "GENERAL"),
+            "raw_text": " ".join(raw_event.get("text", "").split()),
+            "ingested_at_utc": now.isoformat(),
+        }
+        self._append_audit(case_id, "Agent-01:IntakeNormalizer", "INGEST_NORMALIZE", normalized)
+
+        # Agent 2: Hybrid Classification & Risk Assessment Agent
+        text_l = normalized["raw_text"].lower()
+        entities = {
+            "involves_minor": any(k in text_l for k in ["minor", "child", "under 18"]),
+            "contains_pii": any(k in text_l for k in ["aadhaar", "pan", "email", "biometric", "pii"]),
+            "ai_risk_tier": "HIGH" if any(k in text_l for k in ["biometric", "credit scoring", "profiling", "automated decision"]) else "STANDARD",
+        }
+        risk_score = 0.25
+        if normalized["category"] == "DATA_BREACH" or "breach" in text_l:
+            risk_score += 0.60
+        if entities["involves_minor"]:
+            risk_score += 0.35
+        if entities["ai_risk_tier"] == "HIGH":
+            risk_score += 0.30
+        risk_score = min(round(risk_score, 2), 1.0)
+        confidence = 0.94 if normalized["category"] != "GENERAL" else 0.78
+        triage_ctx = {"entities": entities, "risk_score": risk_score, "confidence": confidence}
+        self._append_audit(case_id, "Agent-02:HybridTriageRisk", "TRIAGE_SCORE", triage_ctx)
+
+        # Agent 3: Deterministic Policy Guardrail Agent
+        policy_result = self.policy_engine.evaluate(normalized, triage_ctx)
+        self._append_audit(case_id, "Agent-03:PolicyGuardrail", "POLICY_EVAL", policy_result)
+
+        # Agent 4: Dynamic Routing & SLA Dispatch Agent
+        sla_deadline = (now + timedelta(hours=policy_result["sla_hours"])).isoformat()
+        routing_packet = {
+            "target_queue": policy_result["target_queue"],
+            "decision": policy_result["decision"],
+            "sla_hours": policy_result["sla_hours"],
+            "sla_deadline_utc": sla_deadline,
+            "hitl_required": policy_result["require_hitl"],
+        }
+        self._append_audit(case_id, "Agent-04:DynamicRouter", "ROUTE_DISPATCH", routing_packet)
+
+        self.conn.execute(
+            "INSERT INTO governance_cases VALUES (?,?,?,?,?,?,?,?,?,?)",
+            (case_id, normalized["channel"], normalized["category"], json.dumps(normalized),
+             risk_score, confidence, policy_result["decision"], policy_result["target_queue"],
+             sla_deadline, now.isoformat())
+        )
+        return {
+            "case_id": case_id,
+            "risk_score": risk_score,
+            "confidence": confidence,
+            "policy_result": policy_result,
+            "sla_deadline_utc": sla_deadline,
+            "head_hash": self.prev_hash,
+        }
+
+    def verify_ledger_integrity(self) -> dict:
+        rows = self.conn.execute(
+            "SELECT seq, case_id, agent_name, stage, payload_hash, prev_hash, entry_hash, timestamp_utc FROM audit_ledger ORDER BY seq ASC"
+        ).fetchall()
+        expected_prev = "0" * 64
+        for seq, cid, ag, st, ph, prev_h, ent_h, ts in rows:
+            if prev_h != expected_prev:
+                return {"valid": False, "broken_at_seq": seq, "reason": "prev_hash mismatch"}
+            recomputed = hashlib.sha256(f"{cid}|{ag}|{st}|{ph}|{prev_h}|{ts}".encode("utf-8")).hexdigest()
+            if recomputed != ent_h:
+                return {"valid": False, "broken_at_seq": seq, "reason": "entry_hash mismatch"}
+            expected_prev = ent_h
+        return {"valid": True, "total_entries": len(rows), "merkle_tip": expected_prev}
+
+
+# 2. Invisible Zero-Width Steganography Watermark Engine
+ZWC_MAP = {"00": "\u200b", "01": "\u200c", "10": "\u200d", "11": "\u2060"}
+REV_ZWC = {v: k for k, v in ZWC_MAP.items()}
+
+def encode_zwc_watermark(visible_text: str, owner_id: str, doc_id: str, secret: bytes) -> str:
+    sig = hmac.new(secret, f"{owner_id}|{doc_id}".encode(), hashlib.sha256).hexdigest()[:8]
+    payload = f"{owner_id}:{doc_id}:{sig}"
+    bits = "".join(f"{b:08b}" for b in payload.encode("utf-8"))
+    stego = "".join(ZWC_MAP[bits[i:i+2]] for i in range(0, len(bits), 2))
+    parts = visible_text.split(" ", 1)
+    return f"{parts[0]}{stego} {parts[1]}" if len(parts) == 2 else visible_text + stego
+
+def decode_zwc_watermark(text: str) -> str:
+    bits = "".join(REV_ZWC[ch] for ch in text if ch in REV_ZWC)
+    raw = bytes(int(bits[i:i+8], 2) for i in range(0, len(bits) - (len(bits) % 8), 8))
+    return raw.decode("utf-8", errors="replace")
+
+
+if __name__ == "__main__":
+    engine = GovernanceCoreEngine()
+    test_cases = [
+        {"channel": "EMAIL_SOC", "category": "DATA_BREACH", "text": "Unauthorized exfiltration detected on customer PII and PAN database."},
+        {"channel": "WEB_PORTAL", "category": "ERASURE_REQUEST", "text": "Please delete my data and confirm erasure under DPDP."},
+        {"channel": "API_WEBHOOK", "category": "AI_MODEL_GOVERNANCE", "text": "Deploy behavioral profiling and targeted ads model for minor users."},
+        {"channel": "SLACK_INTERNAL", "category": "GRIEVANCE", "text": "Consent withdrawal delay grievance filed by Data Principal."},
+    ]
+    results = [engine.process_intake(tc) for tc in test_cases]
+    integrity = engine.verify_ledger_integrity()
+
+    sample_doc = "Universal Governance Intake, Triage, and Routing Engine MVP Specification"
+    watermarked = encode_zwc_watermark(sample_doc, "CREATOR-IN-2026", "GOV-MVP-v1", b"my-signing-key")
+    decoded = decode_zwc_watermark(watermarked)
+
+    print("CASES:", json.dumps(results, indent=2))
+    print("LEDGER_INTEGRITY:", json.dumps(integrity, indent=2))
+    print("WATERMARK_VISUAL_EQUAL:", watermarked.replace("\u200b","").replace("\u200c","").replace("\u200d","").replace("\u2060","") == sample_doc)
+    print("WATERMARK_DECODED:", decoded)
+    print("CHAR_DIFF:", len(watermarked) - len(sample_doc))
+```
+
+In the verified prototype run across four multi-channel test cases, the engine demonstrates multi-rule precedence, automatic SLA compression, and continuous ledger sealing [cite: 7]. In Case 1 (`GOV-FA3271FA`), a `DATA_BREACH` initially sets a 72-hour statutory ceiling, yet because `Agent-02` assigns `risk_score = 0.85` (crossing the `0.75` threshold), `Agent-03` activates ISO/IEC 42001 and NIST AI RMF HITL gates, compressing the SLA window to 24 hours and escalating the case to `AI-ETHICS-DPO-BOARD` [cite: 7]. In Case 3 (`GOV-114243CB`), combining minor involvement (`+0.35`) with high-risk profiling (`+0.30`) yields `risk_score = 0.90` and trips `HARD_BLOCK:DPDP-S9(3)-CHILD-PROFILING-PROHIBITED`, halting rollout inside a 12-hour legal escalation SLA [cite: 7].
+
+| Case ID | Channel and Category | Risk / Confidence | Triggered Policies and Hard Blocks | Decision and Target Queue | SLA Window | Head SHA-256 Hash (Prefix) |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `GOV-FA3271FA` | `EMAIL_SOC` / `DATA_BREACH` | `0.85` / `0.94` | `DPDP-R7-BREACH-72H`, `ISO42001-8.2-AI-IMPACT-ASSESSMENT`, `NIST-AI-RMF-MANAGE-2.4-HITL-GATE` | `HITL_APPROVAL_REQUIRED` -> `AI-ETHICS-DPO-BOARD` | `24h` (`2026-11-20T07:27:54Z`) | `6f90db6b37cba474...` [cite: 7] |
+| `GOV-94B9EABD` | `WEB_PORTAL` / `ERASURE_REQUEST` | `0.25` / `0.94` | `DPDP-R8-ERASURE-48H-NOTICE`, `DPDP-R6-LOG-RETENTION-365D` | `AUTO_ROUTE` -> `PRIVACY-RIGHTS-FULFILLMENT` | `48h` (`2026-11-21T07:27:54Z`) | `c557a0ed457735d0...` [cite: 7] |
+| `GOV-114243CB` | `API_WEBHOOK` / `AI_MODEL_GOVERNANCE` | `0.90` / `0.94` | `DPDP-S9-VERIFIABLE-PARENTAL-CONSENT`, `ISO42001-8.2`, `NIST-AI-RMF`, `HARD_BLOCK:DPDP-S9(3)-CHILD-PROFILING-PROHIBITED` | `BLOCK_AND_ESCALATE` -> `LEGAL-CHILD-SAFETY-ESCALATION` | `12h` (`2026-11-19T19:27:54Z`) | `01079f4712f07812...` [cite: 7] |
+| `GOV-E184A299` | `SLACK_INTERNAL` / `GRIEVANCE` | `0.25` / `0.94` | `DPDP-R13-GRIEVANCE-90D` | `AUTO_ROUTE` -> `GRIEVANCE-OFFICER-DESK` | `72h` (`2026-11-22T07:27:54Z`) | `48edd1bf11714b4b...` [cite: 7] |
+
+Across all four cases (16 total ledger entries), `verify_ledger_integrity()` confirmed `valid: true` with an unbroken chain from the `0*64` genesis seed to Merkle tip `48edd1bf11714b4b9044035b51350e30ff49f2108084b6ec01b36c9824c1fee9` [cite: 7].
+
+## Interactive 3D Rendered Architecture Illustration and Ready-to-Submit File
+
+Static 2D diagrams obscure how multi-agent pipelines enforce strict separation between probabilistic triage and deterministic policy guardrails while sealing every transition into an audit spine. To present the system clearly to executive and technical reviewers, the self-contained HTML5 submission file below (`governance_mvp_submission.html`) uses Three.js, an open-source JavaScript 3D WebGL library [cite: 6], to render an interactive 3D core engine topology directly in any modern browser.
+
+Reviewers can drag to orbit, scroll to zoom, and click any 3D component to inspect live telemetry: an emerald Intake Gateway octahedron, orbital Agent Core nodes (`Agent-01` through `Agent-04`), an amber Guardrail Shield torus representing Policy-as-Code enforcement, a vertical gold SHA-256 Audit Spine displaying linked ledger blocks, and four SLA-colored Routing Queue towers. On page load, the document automatically injects an invisible zero-width Unicode watermark into its header while preserving identical visual text, embeds an ISO 16684-1:2019 XMP/Dublin Core metadata packet inside `<head>` [cite: 9, 10, 11], and displays your embedded copyright and evaluation license [cite: 12, 15, 30]. Because Three.js loads from an external CDN by default, an internet connection is required unless you bundle `three.min.js` locally for offline reviews.
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Universal Governance Core Engine MVP — IP-Protected Submission</title>
+  <meta name="author" content="[CREATOR_LEGAL_NAME]" />
+  <meta name="copyright" content="Copyright © 2026 [CREATOR_LEGAL_NAME]. All Rights Reserved." />
+
+  <!-- Embedded ISO 16684-1:2019 XMP & Dublin Core RDF Metadata Packet -->
+  <script type="application/rdf+xml" id="xmp-metadata-packet">
+  <?xpacket begin="" id="W5M0MpCehiHzreSzNTczkc9d"?>
+  <x:xmpmeta xmlns:x="adobe:ns:meta/">
+    <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+      <rdf:Description rdf:about=""
+        xmlns:dc="http://purl.org/dc/elements/1.1/"
+        xmlns:xmp="http://ns.adobe.com/xmp/1.0/"
+        xmlns:xmpRights="http://ns.adobe.com/xap/1.0/rights/">
+        <dc:title><rdf:Alt><rdf:li xml:lang="x-default">Universal Governance Core Engine MVP</rdf:li></rdf:Alt></dc:title>
+        <dc:creator><rdf:Seq><rdf:li>[CREATOR_LEGAL_NAME]</rdf:li></rdf:Seq></dc:creator>
+        <dc:rights><rdf:Alt><rdf:li xml:lang="x-default">Copyright © 2026 [CREATOR_LEGAL_NAME]. Protected under Indian Copyright Act, 1957 (Sections 2(o), 14(b), 57, 65A/65B) and Berne Convention. Evaluation License Only.</rdf:li></rdf:Alt></dc:rights>
+        <dc:identifier>GOV-MVP-v1-2026</dc:identifier>
+        <dc:format>text/html</dc:format>
+        <xmp:CreateDate>2026-11-19T12:41:00+05:30</xmp:CreateDate>
+        <xmpRights:Marked>True</xmpRights:Marked>
+        <xmpRights:WebStatement>https://[CREATOR_DOMAIN]/licenses/gov-mvp-eval-v1</xmpRights:WebStatement>
+      </rdf:Description>
+    </rdf:RDF>
+  </x:xmpmeta>
+  <?xpacket end="w"?>
+  </script>
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", system-ui, sans-serif; }
+    body { background: #070b14; color: #e2e8f0; overflow-x: hidden; }
+    header {
+      padding: 16px 28px; background: rgba(15, 23, 42, 0.92); border-bottom: 1px solid #1e293b;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    }
+    h1 { font-size: 1.2rem; color: #38bdf8; letter-spacing: 0.4px; }
+    .badge { background: #1e293b; border: 1px solid #334155; padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; color: #94a3b8; }
+    #canvas-wrap { position: relative; width: 100%; height: 64vh; min-height: 460px; background: radial-gradient(circle at center, #0f172a 0%, #050810 100%); }
+    #hud {
+      position: absolute; top: 16px; left: 16px; max-width: 340px; padding: 14px;
+      background: rgba(7, 11, 20, 0.84); border: 1px solid #334155; border-radius: 10px; backdrop-filter: blur(8px);
+    }
+    #hud h2 { font-size: 0.95rem; color: #f8fafc; margin-bottom: 6px; }
+    #hud p { font-size: 0.8rem; color: #cbd5e1; line-height: 1.45; }
+    #legend {
+      position: absolute; bottom: 16px; left: 16px; display: flex; gap: 10px; flex-wrap: wrap;
+      background: rgba(7, 11, 20, 0.84); padding: 8px 12px; border-radius: 8px; border: 1px solid #1e293b; font-size: 0.75rem;
+    }
+    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
+    main { max-width: 1240px; margin: 0 auto; padding: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; }
+    .card { background: #0f172a; border: 1px solid #1e293b; border-radius: 12px; padding: 18px; }
+    .card h3 { font-size: 1rem; color: #38bdf8; margin-bottom: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+    th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid #1e293b; }
+    th { color: #94a3b8; font-weight: 600; }
+    .tag-block { color: #f87171; font-weight: 600; }
+    .tag-hitl { color: #fbbf24; font-weight: 600; }
+    .tag-auto { color: #34d399; font-weight: 600; }
+    button {
+      background: #0284c7; color: #fff; border: none; padding: 8px 14px; border-radius: 6px;
+      cursor: pointer; font-size: 0.8rem; margin-top: 8px;
+    }
+    button:hover { background: #0369a1; }
+    pre {
+      background: #020617; padding: 10px; border-radius: 6px; font-size: 0.74rem; color: #a5f3fc;
+      overflow-x: auto; margin-top: 8px; border: 1px solid #1e293b;
+    }
+    footer {
+      text-align: center; padding: 18px; border-top: 1px solid #1e293b; font-size: 0.76rem; color: #64748b;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1 id="watermarked-title">Universal Governance Core Engine MVP</h1>
+      <div style="font-size:0.78rem;color:#94a3b8;margin-top:3px;">
+        DPDP Rules 2025 · ISO/IEC 42001:2023 · NIST AI RMF · OPA Policy-as-Code · Tamper-Evident SHA-256 Ledger
+      </div>
+    </div>
+    <div class="badge">Owner: [CREATOR_LEGAL_NAME] · License: GOV-MVP-EVAL-v1</div>
+  </header>
+
+  <div id="canvas-wrap">
+    <div id="hud">
+      <h2 id="node-title">3D Core Engine Topology (Interactive)</h2>
+      <p id="node-desc">Drag to orbit · Scroll to zoom · Click any 3D component to inspect its governance contract and live telemetry.</p>
+    </div>
+    <div id="legend">
+      <span><i class="dot" style="background:#38bdf8"></i>Intake &amp; Agents (01–04)</span>
+      <span><i class="dot" style="background:#f59e0b"></i>Policy Guardrail Shield</span>
+      <span><i class="dot" style="background:#eab308"></i>SHA-256 Audit Spine</span>
+      <span><i class="dot" style="background:#ef4444"></i>Hard-Block Escalation</span>
+      <span><i class="dot" style="background:#10b981"></i>SLA Fulfillment Queues</span>
+    </div>
+  </div>
+
+  <main>
+    <section class="card">
+      <h3>Verified Core Engine Execution Run (4 Cases / 16 Ledger Entries)</h3>
+      <table>
+        <thead>
+          <tr><th>Case ID</th><th>Category</th><th>Risk</th><th>Decision</th><th>SLA</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>GOV-FA3271FA</td><td>DATA_BREACH</td><td>0.85</td><td class="tag-hitl">HITL_APPROVAL_REQUIRED</td><td>24h</td></tr>
+          <tr><td>GOV-94B9EABD</td><td>ERASURE_REQUEST</td><td>0.25</td><td class="tag-auto">AUTO_ROUTE</td><td>48h</td></tr>
+          <tr><td>GOV-114243CB</td><td>AI_MODEL_GOVERNANCE</td><td>0.90</td><td class="tag-block">BLOCK_AND_ESCALATE</td><td>12h</td></tr>
+          <tr><td>GOV-E184A299</td><td>GRIEVANCE</td><td>0.25</td><td class="tag-auto">AUTO_ROUTE</td><td>72h</td></tr>
+        </tbody>
+      </table>
+      <pre>LEDGER_INTEGRITY: valid=true | total_entries=16
+MERKLE_TIP: 48edd1bf11714b4b9044035b51350e30ff49f2108084b6ec01b36c9824c1fee9</pre>
+    </section>
+
+    <section class="card">
+      <h3>Invisible Zero-Width Watermark Verification</h3>
+      <p style="font-size:0.8rem;color:#cbd5e1;line-height:1.45;">
+        This document's header automatically embeds an invisible binary watermark encoded via Unicode characters
+        (U+200B, U+200C, U+200D, U+2060). Click below to re-verify the live DOM payload.
+      </p>
+      <button onclick="runWatermarkSelfCheck()">Verify Live DOM Watermark</button>
+      <pre id="wm-output">Initializing zero-width watermark check...</pre>
+    </section>
+  </main>
+
+  <footer>
+    Copyright © 2026 [CREATOR_LEGAL_NAME]. All Rights Reserved. Protected under Sections 2(o), 14(b), 57, 65A &amp; 65B of the Indian Copyright Act, 1957 and the Berne Convention. Confidential Evaluation Submission Only.
+  </footer>
+
+  <script type="module">
+    import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
+    import { OrbitControls } from 'https://unpkg.com/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+
+    const container = document.getElementById('canvas-wrap');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(48, container.clientWidth / container.clientHeight, 0.1, 200);
+    camera.position.set(0, 6.5, 16);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 0.55;
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+    const dirLight = new THREE.DirectionalLight(0x38bdf8, 1.8);
+    dirLight.position.set(8, 14, 10);
+    scene.add(dirLight);
+
+    const grid = new THREE.GridHelper(28, 28, 0x1e293b, 0x0f172a);
+    grid.position.y = -2.6;
+    scene.add(grid);
+
+    const interactiveNodes = [];
+    function addNode(geo, color, pos, title, desc) {
+      const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.25, metalness: 0.6 });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(...pos);
+      mesh.userData = { title, desc };
+      scene.add(mesh);
+      interactiveNodes.push(mesh);
+      return mesh;
+    }
+
+    addNode(new THREE.OctahedronGeometry(0.95, 1), 0x10b981, [-8, 0, 0],
+      'Multi-Channel Intake Gateway', 'Ingests EMAIL_SOC, WEB_PORTAL, API_WEBHOOK, and SLACK_INTERNAL events.');
+    addNode(new THREE.SphereGeometry(0.75, 24, 24), 0x38bdf8, [-4.8, 0.8, 0],
+      'Agent-01: IntakeNormalizer', 'Assigns GOV-UUID, defaults jurisdiction to IN-DPDP, and seals INGEST_NORMALIZE hash.');
+    addNode(new THREE.SphereGeometry(0.85, 24, 24), 0x0ea5e9, [-1.6, 1.4, 0],
+      'Agent-02: HybridTriageRisk', 'Scores minor status (+0.35), breach (+0.60), and high-risk AI (+0.30) deterministically.');
+    addNode(new THREE.TorusGeometry(1.15, 0.22, 16, 48), 0xf59e0b, [1.8, 0.8, 0],
+      'Agent-03: PolicyGuardrail (OPA/Rego)', 'Enforces DPDP Rules 2025, ISO 42001 Clause 8.2, NIST RMF Manage, and Child Profiling Hard Blocks.');
+    addNode(new THREE.ConeGeometry(0.8, 1.6, 6), 0x6366f1, [5.0, 0.2, 0],
+      'Agent-04: DynamicRouter', 'Compresses SLAs to strictest statutory bound (12h / 24h / 48h / 72h) and dispatches queue packet.');
+
+    addNode(new THREE.BoxGeometry(0.9, 2.2, 0.9), 0xef4444, [8.2, 1.2, -2.2],
+      'LEGAL-CHILD-SAFETY-ESCALATION (12h)', 'Hard-blocked minor profiling cases routed with mandatory HITL legal override.');
+    addNode(new THREE.BoxGeometry(0.9, 1.8, 0.9), 0xf59e0b, [8.2, 0.9, -0.7],
+      'AI-ETHICS-DPO-BOARD (24h)', 'High-risk breaches & AI impact assessments (risk >= 0.75) escalated to DPO.');
+    addNode(new THREE.BoxGeometry(0.9, 1.4, 0.9), 0x10b981, [8.2, 0.7, 0.8],
+      'PRIVACY-RIGHTS-FULFILLMENT (48h)', 'Automated DPDP erasure fulfillment with 48h prior notice & 365d log retention.');
+    addNode(new THREE.BoxGeometry(0.9, 1.2, 0.9), 0x38bdf8, [8.2, 0.6, 2.3],
+      'GRIEVANCE-OFFICER-DESK (72h)', 'Redressal queue operating inside 90-day DPDP statutory cap.');
+
+    for (let i = 0; i < 6; i++) {
+      addNode(new THREE.BoxGeometry(0.55, 0.45, 0.55), 0xeab308, [-4.5 + i * 2.1, -1.9, 0],
+        `Audit Ledger Chain Block #${i + 1}`, 'SHA-256 chained SQLite record linking payload_hash and prev_hash.');
+    }
+
+    const spineCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-8, 0, 0),
+      new THREE.Vector3(-4.8, 0.8, 0),
+      new THREE.Vector3(-1.6, 1.4, 0),
+      new THREE.Vector3(1.8, 0.8, 0),
+      new THREE.Vector3(5.0, 0.2, 0),
+      new THREE.Vector3(8.2, 0.8, 0)
+    ]);
+    const tubeGeo = new THREE.TubeGeometry(spineCurve, 64, 0.06, 8, false);
+    const tubeMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45 });
+    scene.add(new THREE.Mesh(tubeGeo, tubeMat));
+
+    const packets = [0, 0.33, 0.66].map((offset) => {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 12), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+      scene.add(m);
+      return { mesh: m, t: offset };
+    });
+
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(interactiveNodes);
+      if (hits.length > 0) {
+        const { title, desc } = hits[0].object.userData;
+        document.getElementById('node-title').textContent = title;
+        document.getElementById('node-desc').textContent = desc;
+      }
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      packets.forEach((p) => {
+        p.t = (p.t + 0.0035) % 1;
+        p.mesh.position.copy(spineCurve.getPointAt(p.t));
+      });
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = container.clientWidth / container.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(container.clientWidth, container.clientHeight);
+    });
+  </script>
+
+  <script>
+    const ZWC = { '00': '\u200b', '01': '\u200c', '10': '\u200d', '11': '\u2060' };
+    const REV = { '\u200b': '00', '\u200c': '01', '\u200d': '10', '\u2060': '11' };
+
+    function encodeZWC(visible, payload) {
+      const bytes = new TextEncoder().encode(payload);
+      let bits = '';
+      bytes.forEach((b) => { bits += b.toString(2).padStart(8, '0'); });
+      let stego = '';
+      for (let i = 0; i < bits.length; i += 2) stego += ZWC[bits.slice(i, i + 2)];
+      const idx = visible.indexOf(' ');
+      return idx > 0 ? visible.slice(0, idx) + stego + visible.slice(idx) : visible + stego;
+    }
+
+    function decodeZWC(text) {
+      let bits = '';
+      for (const ch of text) if (REV[ch]) bits += REV[ch];
+      const out = [];
+      for (let i = 0; i + 8 <= bits.length; i += 8) out.push(parseInt(bits.slice(i, i + 8), 2));
+      return new TextDecoder().decode(new Uint8Array(out));
+    }
+
+    function runWatermarkSelfCheck() {
+      const titleEl = document.getElementById('watermarked-title');
+      const clean = titleEl.textContent.replace(/[\u200b\u200c\u200d\u2060]/g, '');
+      const payload = 'CREATOR-IN-2026:GOV-MVP-v1:EVAL-VERIFIED';
+      const marked = encodeZWC(clean, payload);
+      titleEl.textContent = marked;
+      const decoded = decodeZWC(titleEl.textContent);
+      document.getElementById('wm-output').textContent =
+        `VISIBLE_MATCH: ${marked.replace(/[\u200b\u200c\u200d\u2060]/g, '') === clean}\n` +
+        `INVISIBLE_CHARS_INJECTED: ${marked.length - clean.length}\n` +
+        `DECODED_PAYLOAD: ${decoded}`;
+    }
+
+    window.addEventListener('DOMContentLoaded', runWatermarkSelfCheck);
+  </script>
+</body>
+</html>
+```
+
+## Invisible Watermarking, Embedded Metadata, and Creator Copyright Framework
+
+Single-layer copyright notices are easily removed when technical prototypes circulate across procurement teams or external repositories. Combining covert steganography, machine-readable metadata standards, and statutory IP assertions creates overlapping provenance evidence across file formats.
+
+### Zero-Width Unicode Steganography Engine
+
+Unicode steganography encodes hidden binary payloads inside plain UTF-8 text using zero-width characters—such as Zero-Width Space (`U+200B`), Zero-Width Non-Joiner (`U+200C`), Zero-Width Joiner (`U+200D`), and Word Joiner (`U+2060`)—which produce no visible glyphs in standard browsers, code editors, or terminals [cite: 7, 8]. In the verified prototype run (`governance_core_mvp.py`), encoding the 35-byte ASCII payload `CREATOR-IN-2026:GOV-MVP-v1:5ab5e127` (280 bits including an 8-hex-character HMAC-SHA256 tag) injected 140 two-bit zero-width characters (`CHAR_DIFF: 140`) while keeping `WATERMARK_VISUAL_EQUAL: True` and enabling exact decoding via `decode_zwc_watermark()` [cite: 7].
+
+Because this logic executes locally without external network calls, it survives routine copy-paste actions, formatting commands, and version-control commits across repositories [cite: 8]. However, technical analyses of Unicode steganography caution that security scanners (such as `grep -P '[\x{200B}\x{200C}\x{200D}\x{202E}\x{202F}]'` or CI/CD static checks) can detect and strip non-standard zero-width characters [cite: 8]. Accordingly, zero-width watermarking works best as a covert provenance marker paired with external SHA-256 checksums and embedded XMP packets rather than as a standalone enforcement lock.
+
+### ISO 16684-1:2019 XMP and Dublin Core Metadata
+
+The Extensible Metadata Platform (XMP), standardized as ISO 16684-1:2019, stores RDF/XML metadata packets inside HTML, PDF/A, JPEG, PNG, and SVG files so ownership attributes travel inside the deliverable itself [cite: 9, 10, 31]. Pairing the XMP Rights Management namespace (`xmpRights:Marked`, `xmpRights:WebStatement`) with the 15-element Dublin Core schema (`dc:title`, `dc:creator`, `dc:rights`, `dc:identifier`, `dc:format`) makes your attribution machine-readable across enterprise digital asset management (DAM) platforms and document repositories [cite: 9, 11, 32, 33].
+
+### Statutory Copyright Basis and Creator Evaluation License
+
+Under Section 2(o) of the Indian Copyright Act, 1957 (as amended in 1994), computer programmes, tables, and compilations—including computer databases—qualify as literary works regardless of storage medium [cite: 13, 14]. Following the originality standard set in *Eastern Book Company v. DB Modak* (requiring minimal creativity or intellectual selection originating from the author), original source code, object code, documentation, and database arrangements carry exclusive economic rights under Section 14(b), covering reproduction, adaptation, public communication, and commercial rental, for 60 years post-author's death [cite: 13, 34, 35]. Protection extends across international signatories via the Berne Convention, TRIPS Agreement (Article 10), and WIPO Copyright Treaty (Article 4) [cite: 36, 37].
+
+Additionally, Section 57 of the Indian Copyright Act, 1957 grants the author special moral rights—the right to claim authorship and to restrain or claim damages in respect of any distortion, mutilation, modification, or other act in relation to the work—independently of copyright and even after assignment, exercisable by legal representatives under Section 57(2) (while noting that the official IndiaCode statutory endpoint was inaccessible during verification) [cite: 15, 38]. The 2012 Amendment further introduced Section 65A (prohibiting circumvention of effective technological protection measures applied to software) and Section 65B (prohibiting unauthorized removal or alteration of rights management information) [cite: 14].
+
+To satisfy standard copyright notice elements (`©` symbol, owner legal name, and year of first publication) [cite: 12] and establish clear commercial restrictions [cite: 30], embed the license block below inside your submission cover sheet and repository header after replacing the bracketed placeholders:
+
+> **PROPRIETARY EVALUATION LICENSE AND COPYRIGHT NOTICE**
+>
+> **Copyright © 2026 [CREATOR_LEGAL_NAME]. All Rights Reserved.**
+> **Work Identifier:** `GOV-MVP-v1-2026` | **Jurisdiction:** [CITY, STATE], India (Indian Copyright Act, 1957)
+>
+> 1. **Ownership and Authorship:** The software architecture, source code (`governance_core_mvp.py`), Rego policy rules, 3D WebGL visualization (`governance_mvp_submission.html`), and technical documentation are original literary and artistic works created by **[CREATOR_LEGAL_NAME]** under Sections 2(o), 13, 14(b), and 57 of the Indian Copyright Act, 1957 [cite: 13, 15, 35]. Copyright subsists automatically upon creation; registration is declaratory rather than a prerequisite for protection [cite: 37].
+> 2. **Limited Evaluation Grant:** The creator grants the designated evaluator a strictly non-exclusive, non-transferable, revocable license to inspect and execute this MVP solely for technical assessment, procurement review, or academic evaluation.
+> 3. **Express Prohibitions:** No right is granted to reproduce, commercially distribute, rent, sublicense, modify, reverse-engineer outside statutory interoperability exceptions (Section 52(1)(aa)–(ac)), or use this work to train machine learning models without a separate written agreement signed by **[CREATOR_LEGAL_NAME]** [cite: 14, 30].
+> 4. **Integrity of Watermarks and Metadata:** Any intentional removal, stripping, or alteration of embedded zero-width Unicode watermarks, XMP/Dublin Core rights metadata, or provenance hashes constitutes a violation of Rights Management Information and Technological Protection Measures protections under Sections 65A and 65B of the Indian Copyright Act, 1957 [cite: 14].
+
+## Pre-Submission Verification Checklist
+
+1. Replace `[CREATOR_LEGAL_NAME]`, `[CREATOR_DOMAIN]`, `[CITY, STATE]`, and the default `secret_key` (`b"REPLACE-WITH-YOUR-PRIVATE-KEY"`) across `governance_core_mvp.py` and `governance_mvp_submission.html` before sending the files.
+2. Run `python governance_core_mvp.py` locally and confirm `LEDGER_INTEGRITY` outputs `"valid": true` with `total_entries: 16` and `WATERMARK_VISUAL_EQUAL: True` [cite: 7].
+3. Open `governance_mvp_submission.html` in a modern desktop browser, verify the Three.js 3D interactive pipeline renders, click at least two 3D nodes to confirm HUD updates, and confirm the watermark verification box displays `VISIBLE_MATCH: true` and `DECODED_PAYLOAD`.
+4. Generate a SHA-256 digest of your finalized `.py` and `.html` files (`sha256sum` or `CertUtil -hashfile`) and archive the checksum alongside your timestamped submission email or private Git tag to maintain verifiable evidence of creation priority.
+5. Retain all demonstration audit logs and provenance records for at least one year (365 days) to align your submission environment with DPDP Rules, 2025 Rule 6 log-retention expectations [cite: 1, 19, 25].

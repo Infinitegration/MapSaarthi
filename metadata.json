@@ -1,0 +1,10 @@
+{
+  "name": "MapSaarthi",
+  "description": "Digital Growth Guide - the AI-marketing guide for Bharat helping small local businesses grow through the 8-spoke Digital Ratha and 3D storefront architecture for customer engagement for non-tech-savvy business owners.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

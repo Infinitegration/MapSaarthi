@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fraunces", "Noto Sans Devanagari", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", "Noto Sans Devanagari", system-ui, sans-serif;
+
+  --color-sandstone-50: #FCF9F4;
+  --color-sandstone-100: #F6F1E7;
+  --color-sandstone-200: #EFE8DA;
+  --color-sandstone-300: #E4DAC9;
+  --color-sandstone-400: #CFC1AA;
+
+  --color-indigo-950: #151C33;
+  --color-indigo-900: #1C2541;
+  --color-indigo-700: #384466;
+  --color-indigo-500: #46506B;
+
+  --color-marigold-400: #F09D2E;
+  --color-marigold-500: #E68A1E;
+  --color-marigold-600: #A84906;
+  --color-marigold-700: #873A04;
+
+  --color-wheel-found: #0D665F;
+  --color-wheel-found-soft: #E6F4F1;
+  --color-wheel-chosen: #A63824;
+  --color-wheel-chosen-soft: #FBECE8;
+  --color-wheel-contacted: #3730A3;
+  --color-wheel-contacted-soft: #ECEBFF;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-sandstone-100);
+    color: var(--color-indigo-900);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  [role="button"]:focus-visible {
+    outline: 3px solid #A84906;
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.pb-safe {
+  padding-bottom: max(0.25rem, env(safe-area-inset-bottom));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

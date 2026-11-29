@@ -1,0 +1,587 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Private user settings for MapSaarthi including preferred English or Hindi language and active business.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "language": {
+          "type": "string",
+          "enum": ["en", "hi"],
+          "description": "Preferred UI language stored on the user."
+        },
+        "demoMode": {
+          "type": "boolean",
+          "description": "Whether demo mode is active for the user."
+        },
+        "activeBusinessId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]*$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "language", "demoMode", "createdAt", "updatedAt"]
+    },
+    "Business": {
+      "title": "Business",
+      "description": "Small local Indian business profile, 16-question onboarding answers, segment, weekly streak, and published preview site ID.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "onboardingStatus": {
+          "type": "string",
+          "enum": ["in_progress", "completed"]
+        },
+        "onboardingStep": {
+          "type": "number",
+          "description": "Zero-based index (0-16) for resuming half-finished onboarding."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 60
+        },
+        "locality": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 100
+        },
+        "city": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "isRegistered": {
+          "type": "string",
+          "enum": ["yes_gst", "yes_udyam", "yes_both", "no", ""]
+        },
+        "registrationNumber": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "revenueBand": {
+          "type": "string",
+          "enum": ["under_1Cr", "1Cr_10Cr", "10Cr_100Cr", "above_100Cr", "under_50L", "50L_2Cr", "2Cr_10Cr", ""]
+        },
+        "segment": {
+          "type": "string",
+          "enum": ["S1", "S2", "S3", "S4", ""]
+        },
+        "growthGoal12m": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "hasWebsite": {
+          "type": "boolean"
+        },
+        "websiteUrl": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "gbpLinkOrName": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "socialLinks": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "runsAds": {
+          "type": "boolean"
+        },
+        "adsDetails": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "bestCustomers": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "topCompetitors": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "whatMakesUsSpecial": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "contactChannels": {
+          "type": "array",
+          "description": "Bounded list (max 8) of how customers contact the business (calls, whatsapp, walk_in, etc.)."
+        },
+        "weeklyMarketingTime": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "brandToneWords": {
+          "type": "array",
+          "description": "Bounded list (max 3) of selected brand tone words."
+        },
+        "whatsappNumber": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "brandVoice": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "idealCustomer": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "mainGoal": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "streakCount": {
+          "type": "number",
+          "description": "Current active weekly streak count (allowing 1 rest week without breaking)."
+        },
+        "lastActiveWeek": {
+          "type": "string",
+          "maxLength": 16,
+          "pattern": "^([0-9]{4}-W[0-9]{2})?$"
+        },
+        "activeWeeks": {
+          "type": "array",
+          "description": "Bounded list (max 52) of ISO week keys where at least one task was approved."
+        },
+        "publishedSiteId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]*$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "category",
+        "locality",
+        "city",
+        "revenueBand",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RathaScore": {
+      "title": "Ratha Score Snapshot",
+      "description": "The 8 spoke scores (0-100), hub Ratha score, and 3 wheel averages, stored both as latest and historical snapshots.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "businessId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "periodLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "isLatest": {
+          "type": "boolean"
+        },
+        "rathaScore": {
+          "type": "number"
+        },
+        "foundScore": {
+          "type": "number"
+        },
+        "chosenScore": {
+          "type": "number"
+        },
+        "contactedScore": {
+          "type": "number"
+        },
+        "spokes": {
+          "type": "object",
+          "description": "Map of the 8 platform spoke scores (0-100): gbp, seo, aeo, reviews, website, content, whatsapp, social"
+        },
+        "groundingFound": {
+          "type": "boolean"
+        },
+        "groundingNotice": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "spokeDetails": {
+          "type": "object"
+        },
+        "topFixes": {
+          "type": "array"
+        },
+        "competitors": {
+          "type": "array"
+        },
+        "sources": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "businessId",
+        "periodLabel",
+        "isLatest",
+        "rathaScore",
+        "foundScore",
+        "chosenScore",
+        "contactedScore",
+        "spokes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AgentTask": {
+      "title": "Agent Task Draft",
+      "description": "AI-drafted marketing task from the 6-agent team awaiting explicit owner approval or rejection under the Golden Rule.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "businessId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "approved", "rejected"]
+        },
+        "agentId": {
+          "type": "string",
+          "enum": ["gbp", "seo_aeo_geo", "whatsapp", "website", "content", "insights", "quick_draft"]
+        },
+        "agentName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "agentRole": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "spokeKey": {
+          "type": "string",
+          "enum": ["gbp", "seo", "aeo", "reviews", "website", "content", "whatsapp", "social"]
+        },
+        "wheelKey": {
+          "type": "string",
+          "enum": ["found", "chosen", "contacted"]
+        },
+        "expectedLift": {
+          "type": "number",
+          "description": "Estimated spoke score points (+1 to +25) lifted upon approval."
+        },
+        "actionChannel": {
+          "type": "string",
+          "enum": ["gbp", "whatsapp", "website", "instagram", "general"]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 400
+        },
+        "content": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 4500
+        },
+        "language": {
+          "type": "string",
+          "enum": ["en", "hi"]
+        },
+        "faqJsonLd": {
+          "type": "string",
+          "maxLength": 8000
+        },
+        "websitePreview": {
+          "type": "object"
+        },
+        "shareableSiteId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]*$"
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "imageDisclosure": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "imageAttribution": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "complianceNote": {
+          "type": "string",
+          "maxLength": 320
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "businessId",
+        "status",
+        "agentName",
+        "agentRole",
+        "spokeKey",
+        "wheelKey",
+        "title",
+        "reason",
+        "content",
+        "language",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CustomerPersona": {
+      "title": "Customer Persona",
+      "description": "Rich local customer persona generated from onboarding answers and Ratha Check, with photo description (no real photos), day in life, Hinglish search phrases, wants/fears, channels, say/never-say lines, and evidence.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "businessId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "age": {
+          "type": "number",
+          "description": "Representative age of the persona (10 to 100)."
+        },
+        "ageRange": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "roleTag": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "photoDescription": {
+          "type": "string",
+          "maxLength": 280,
+          "description": "One-line descriptive visual portrait (no real photos)."
+        },
+        "neighbourhood": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 100
+        },
+        "dayInLife": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 400
+        },
+        "searches": {
+          "type": "array",
+          "description": "Bounded list (max 6) of realistic Hinglish/local search queries."
+        },
+        "goals": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 400
+        },
+        "hesitations": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 400
+        },
+        "channels": {
+          "type": "array",
+          "description": "Bounded list (max 8) of channels this persona uses."
+        },
+        "preferredChannel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "sayThis": {
+          "type": "array",
+          "description": "Bounded list (max 5) of brand lines that build trust with this persona."
+        },
+        "neverSayThis": {
+          "type": "array",
+          "description": "Bounded list (max 5) of phrases the brand should avoid with this persona."
+        },
+        "evidence": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "generatedByAi": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "businessId",
+        "name",
+        "ageRange",
+        "neighbourhood",
+        "summary",
+        "goals",
+        "hesitations",
+        "preferredChannel",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PublicSite": {
+      "title": "Approved One-Page Website Preview",
+      "description": "Owner-approved one-page local business preview site created by the Website Agent, accessible via shareable preview link.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "businessId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "language": {
+          "type": "string",
+          "enum": ["en", "hi"]
+        },
+        "site": {
+          "type": "object",
+          "description": "Structured one-page site data (hero, services, reviews, FAQs, address, mapQuery, WhatsApp)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "businessId", "language", "site", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-only user preferences including language (en/hi) and active business ID."
+    },
+    "/businesses/{businessId}": {
+      "schema": { "$ref": "#/entities/Business" },
+      "description": "Local Indian business profiles, brand answers, and weekly streak state owned by authenticated users."
+    },
+    "/businesses/{businessId}/scores/{scoreId}": {
+      "schema": { "$ref": "#/entities/RathaScore" },
+      "description": "8-spoke Digital Ratha score snapshots and historical records for a business."
+    },
+    "/businesses/{businessId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/AgentTask" },
+      "description": "AI-drafted tasks from the 6-agent team with agent attribution, spoke lift, rich drafts, and owner approval state."
+    },
+    "/businesses/{businessId}/personas/{personaId}": {
+      "schema": { "$ref": "#/entities/CustomerPersona" },
+      "description": "Local customer personas belonging to a business."
+    },
+    "/publicSites/{siteId}": {
+      "schema": { "$ref": "#/entities/PublicSite" },
+      "description": "Owner-approved one-page business websites served via shareable preview links (single-doc get only, no list)."
+    }
+  }
+}
